@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 import joblib
@@ -10,8 +10,7 @@ import shap
 
 def load_data():
     """Load and clean the Telco dataset"""
-    # Download from: https://www.kaggle.com/datasets/blastchar/telco-customer-churn
-    df = pd.read_csv("WA_Fn-UseC_-Telco-Customer-Churn.csv")
+    df = pd.read_csv("../WA_Fn-UseC_-Telco-Customer-Churn.csv")
     
     # Clean TotalCharges
     df['TotalCharges'] = pd.to_numeric(df['TotalCharges'], errors='coerce')
@@ -31,11 +30,11 @@ def create_preprocessor():
         'PaperlessBilling', 'PaymentMethod'
     ]
     
-    numerical_features = ['tenure', 'MonthlyCharges', 'TotalCharges']
+    numerical_features = ['SeniorCitizen', 'tenure', 'MonthlyCharges', 'TotalCharges']
     
     preprocessor = ColumnTransformer([
         ('num', StandardScaler(), numerical_features),
-        ('cat', 'passthrough', categorical_features)
+        ('cat', OneHotEncoder(drop='first', handle_unknown='ignore'), categorical_features)
     ])
     
     return preprocessor
