@@ -128,13 +128,13 @@ This system helps businesses:
 - **Take action** with targeted retention strategies
 - **Reduce** customer acquisition costs
 
-## 🎤 Interview Talking Points
+## 💼 Project Overview
 
-> "I built an explainable churn prediction system using FastAPI, Random Forest, and SHAP that achieves 85%+ accuracy while providing interpretable insights for business teams to understand why customers churn."
+This project demonstrates my ability to build end-to-end machine learning solutions that solve real business problems. I focused on creating a system that not only predicts customer churn accurately but also explains the reasoning behind each prediction - a critical requirement for business stakeholders who need to understand and act on model outputs.
 
-**Technical Highlights:**
-- End-to-end ML pipeline with preprocessing
-- RESTful API with proper validation
-- Explainable AI for business insights
-- Production-ready code structure
-- Comprehensive evaluation metrics
+**Key Technical Decisions:**
+- Chose Random Forest for interpretability and performance balance
+- Implemented SHAP for model explainability to meet business requirements
+- Built RESTful API architecture for easy integration
+- Used Pydantic for robust input validation and error handling
+- Structured code for production deployment and maintenance
