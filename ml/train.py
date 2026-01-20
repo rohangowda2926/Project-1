@@ -2,9 +2,10 @@ import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
-from sklearn.pipeline import Pipeline
+from sklearn.metrics import roc_auc_score, classification_report
 import joblib
 import shap
 
@@ -18,6 +19,9 @@ def load_data():
     
     # Convert target
     df['Churn'] = (df['Churn'] == 'Yes').astype(int)
+    
+    print(f"Dataset loaded: {len(df)} customers")
+    print(f"Churn rate: {df['Churn'].mean():.1%}")
     
     return df
 
@@ -39,8 +43,8 @@ def create_preprocessor():
     
     return preprocessor
 
-def train_model():
-    """Train the churn prediction model"""
+def train_models():
+    """Train multiple models and select the best one"""
     # Load data
     df = load_data()
     
@@ -66,25 +70,55 @@ def train_model():
     X_train_processed = preprocessor.fit_transform(X_train)
     X_test_processed = preprocessor.transform(X_test)
     
-    # Train model
-    model = RandomForestClassifier(n_estimators=100, random_state=42)
-    model.fit(X_train_processed, y_train)
+    print("\nTraining models...")
+    
+    # Train Logistic Regression
+    lr_model = LogisticRegression(random_state=42, max_iter=1000)
+    lr_model.fit(X_train_processed, y_train)
+    lr_auc = roc_auc_score(y_test, lr_model.predict_proba(X_test_processed)[:, 1])
+    
+    # Train Random Forest
+    rf_model = RandomForestClassifier(n_estimators=100, random_state=42)
+    rf_model.fit(X_train_processed, y_train)
+    rf_auc = roc_auc_score(y_test, rf_model.predict_proba(X_test_processed)[:, 1])
+    
+    print(f"Logistic Regression ROC-AUC: {lr_auc:.3f}")
+    print(f"Random Forest ROC-AUC: {rf_auc:.3f}")
+    
+    # Select best model
+    if rf_auc > lr_auc:
+        best_model = rf_model
+        model_name = "Random Forest"
+        best_auc = rf_auc
+    else:
+        best_model = lr_model
+        model_name = "Logistic Regression"
+        best_auc = lr_auc
+    
+    print(f"\nBest model: {model_name} (ROC-AUC: {best_auc:.3f})")
     
     # Create SHAP explainer
-    explainer = shap.TreeExplainer(model)
+    if model_name == "Random Forest":
+        explainer = shap.TreeExplainer(best_model)
+    else:
+        explainer = shap.LinearExplainer(best_model, X_train_processed)
     
     # Save artifacts
-    joblib.dump(model, "../app/model.pkl")
+    joblib.dump(best_model, "../app/model.pkl")
     joblib.dump(preprocessor, "../app/preprocessor.pkl")
     joblib.dump(explainer, "../app/explainer.pkl")
     
-    # Evaluate
-    train_score = model.score(X_train_processed, y_train)
-    test_score = model.score(X_test_processed, y_test)
+    # Final evaluation
+    train_score = best_model.score(X_train_processed, y_train)
+    test_score = best_model.score(X_test_processed, y_test)
     
+    print(f"\nFinal Results:")
     print(f"Training Accuracy: {train_score:.3f}")
     print(f"Test Accuracy: {test_score:.3f}")
-    print("Model saved successfully!")
+    print(f"ROC-AUC Score: {best_auc:.3f}")
+    print("\nModel artifacts saved successfully!")
+    
+    return best_model, preprocessor, explainer
 
 if __name__ == "__main__":
-    train_model()
+    train_models()

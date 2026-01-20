@@ -12,7 +12,7 @@ def generate_shap_analysis():
     explainer = joblib.load("../app/explainer.pkl")
     
     # Load sample data
-    df = pd.read_csv("WA_Fn-UseC_-Telco-Customer-Churn.csv")
+    df = pd.read_csv("../WA_Fn-UseC_-Telco-Customer-Churn.csv")
     df['TotalCharges'] = pd.to_numeric(df['TotalCharges'], errors='coerce')
     df = df.dropna()
     
