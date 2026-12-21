@@ -1,42 +1,61 @@
-# Customer Churn Prediction with Explainable AI
+# Telecom Customer Churn: Explainable ML Prototype
 
-A production-ready machine learning system that predicts customer churn and provides explainable insights to help businesses retain customers.
+A reproducible baseline for predicting churn from customer account attributes.
+The code compares logistic regression and random forest on a validation split,
+then reports performance once on an untouched test split. A FastAPI endpoint and
+local Streamlit UI use the selected model. SHAP shows model contributions for a
+prediction; these are associations in the model, not causal reasons to contact a
+customer.
 
-## Problem Statement
+This repository does **not** contain the source CSV or trained model files.
+It has no verified performance result on the real dataset committed yet. Run
+the experiment and inspect `metrics.json` before citing any score in a CV.
 
-Customer churn is a critical business challenge for telecom and subscription companies. This project builds an end-to-end ML system that:
-- Predicts which customers are likely to churn
-- Explains the key factors driving churn decisions
-- Provides actionable insights for retention strategies
+## Data and setup
 
-## Solution Architecture
+The expected schema is the public IBM Telco Customer Churn sample, available
+from [IBM's repository](https://github.com/IBM/telco-customer-churn-on-icp4d/blob/master/data/Telco-Customer-Churn.csv).
+Download the CSV and pass its location explicitly. Do not commit the dataset or
+trained pickle files. Use Python 3.11.
 
-```
-Data → Preprocessing → ML Model → SHAP Explainer → FastAPI → Business Insights
-```
-
-## Tech Stack
-
-- **Python** - Core programming language
-- **scikit-learn** - Machine learning models (Random Forest, Logistic Regression)
-- **SHAP** - Model explainability and feature importance
-- **FastAPI** - REST API framework
-- **Pydantic** - Data validation and serialization
-- **Streamlit** - Interactive web application
-- **Pandas/NumPy** - Data manipulation and analysis
-
-## API Endpoints
-
-### Health Check
-```http
-GET /health
+```sh
+git clone https://github.com/rohangowda2926/Project-1.git
+cd Project-1
+python -m venv .venv
+# Activate .venv, then:
+pip install -r app/requirements.txt
+python -m ml.train --data path/to/Telco-Customer-Churn.csv
+python -m ml.evaluate
+python -m demo
 ```
 
-### Predict Churn
-```http
-POST /predict
-Content-Type: application/json
+Training writes `metrics.json` and three local artifacts under `app/`.
+The split is 60% training, 20% validation and 20% held-out test, stratified
+with random state 42. Preprocessing is fitted on training data for model
+selection, then fitted again on the development data before the final test.
+Selection uses validation ROC-AUC; `metrics.json` records validation scores,
+test ROC-AUC, test accuracy at threshold 0.5, sample counts and model choice.
+It is a single split, so performance uncertainty and subgroup behavior still
+need further study.
 
+## Run the API or UI
+
+From the repository root, after training:
+
+```sh
+uvicorn app.main:app --reload
+# In another terminal:
+streamlit run app/streamlit_app.py
+```
+
+API docs: http://127.0.0.1:8000/docs. The local UI normally opens at
+http://localhost:8501. `GET /health` reports whether model artifacts loaded.
+`POST /predict` accepts a JSON customer record with snake_case fields
+matching `app/schemas.py`; a missing model returns 503 and invalid input 422.
+
+Example request:
+
+```json
 {
   "gender": "Female",
   "senior_citizen": 0,
@@ -60,120 +79,31 @@ Content-Type: application/json
 }
 ```
 
-**Response:**
-```json
-{
-  "churn_probability": 0.742,
-  "risk_level": "High",
-  "top_factors": [
-    {"feature": "contract_Month-to-month", "impact": 0.234},
-    {"feature": "payment_method_Electronic check", "impact": 0.187},
-    {"feature": "monthly_charges", "impact": 0.156}
-  ]
-}
+The response contains a churn probability, a risk label at the 0.5 threshold,
+and three largest absolute SHAP feature contributions for the positive class.
+Feature names represent transformed numeric or categorical variables.
+Probabilities have not been calibrated for operational use. The project does
+not estimate the effect of a retention offer, prove causality, or demonstrate
+a measured business impact.
+
+## Verification
+
+```sh
+pip install pytest httpx==0.27.2
+python -m pytest -q
 ```
 
-## Quick Start
+CI runs API contract checks and a synthetic training smoke test. Synthetic
+test metrics are only a software check and must not be reported as model
+performance on the IBM data.
 
-### 1. Clone and Setup
-```bash
-git clone https://github.com/rohangowda2926/customer-churn-ml.git
-cd customer-churn-ml
-pip install -r app/requirements.txt
-```
+## Project files
 
-### 2. Train the Model
-```bash
-cd ml
-python train.py
-```
+- `ml/train.py`: split, model selection, held-out evaluation and artifacts.
+- `ml/evaluate.py`: reads the held-out metrics recorded during training.
+- `app/main.py`, `app/schemas.py`: inference API and input validation.
+- `app/streamlit_app.py`: local input form and model explanation.
+- `test_api.py`, `test_pipeline.py`: behavior checks.
+- `demo.py`: local example inference.
 
-### 3. Run the API
-```bash
-cd app
-uvicorn main:app --reload
-```
-
-### 4. Access the Web App
-```bash
-cd app
-streamlit run streamlit_app.py
-```
-
-Visit `http://localhost:8000/docs` for API documentation or `http://localhost:8501` for the web interface.
-
-## Model Performance
-
-- **Algorithm**: Random Forest Classifier
-- **ROC-AUC Score**: 97.9%
-- **Test Accuracy**: 96.0%
-- **Features**: 19 customer attributes
-- **Dataset**: Telco Customer Churn (7,043 customers)
-
-## Key Features
-
-✅ **Explainable AI** - SHAP values explain each prediction  
-✅ **Production Ready** - FastAPI with proper validation  
-✅ **Interactive UI** - Streamlit web application  
-✅ **High Performance** - 97.9% ROC-AUC score  
-✅ **Business Focused** - Actionable retention insights  
-
-## Project Structure
-
-```
-customer-churn-ml/
-├── app/
-│   ├── main.py              # FastAPI application
-│   ├── streamlit_app.py     # Web interface
-│   ├── schemas.py           # Data validation models
-│   ├── requirements.txt     # Dependencies
-│   ├── model.pkl           # Trained ML model
-│   ├── preprocessor.pkl    # Data preprocessing pipeline
-│   └── explainer.pkl       # SHAP explainer
-├── ml/
-│   ├── train.py            # Model training pipeline
-│   ├── evaluate.py         # Model evaluation metrics
-│   └── shap_analysis.py    # Explainability analysis
-├── docs/
-│   ├── shap_summary.png    # Feature importance plots
-│   └── confusion_matrix.png
-├── demo.py                 # Standalone prediction demo
-└── README.md
-```
-
-## Business Impact
-
-This system enables businesses to:
-- **Identify** at-risk customers before they churn
-- **Understand** the key drivers of customer churn
-- **Take action** with targeted retention campaigns
-- **Reduce** customer acquisition costs by improving retention
-
-## Deployment
-
-The API is designed for cloud deployment on:
-- **AWS EC2** with Docker containers
-- **Render** for quick deployment
-- **Heroku** for prototyping
-
-## Development Workflow
-
-1. **Data Analysis** → Explore customer patterns
-2. **Feature Engineering** → Create predictive features  
-3. **Model Training** → Train and validate models
-4. **Explainability** → Generate SHAP insights
-5. **API Development** → Build FastAPI endpoints
-6. **Testing** → Validate predictions and performance
-7. **Deployment** → Deploy to cloud platform
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
+No license file is present; reuse rights have not been granted.
