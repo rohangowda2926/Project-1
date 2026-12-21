@@ -1,5 +1,6 @@
 """Train and evaluate a churn classifier using an untouched test split."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -102,4 +103,6 @@ def train_models(path=DATA):
 
 
 if __name__ == "__main__":
-    train_models()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data", type=Path, default=DATA, help="Path to Telco customer CSV")
+    train_models(parser.parse_args().data)
