@@ -1,0 +1,23 @@
+name: Real Telco evaluation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/real-data.yml
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r app/requirements.txt
+      - run: python -m scripts.run_ibm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: held-out-churn-metrics
+          path: metrics.json
+          retention-days: 30

@@ -8,8 +8,8 @@ prediction; these are associations in the model, not causal reasons to contact a
 customer.
 
 This repository does **not** contain the source CSV or trained model files.
-It has no verified performance result on the real dataset committed yet. Run
-the experiment and inspect `metrics.json` before citing any score in a CV.
+A verified public-data run is recorded below. Rerun the experiment after any
+change to data or code before citing a score.
 
 ## Data and setup
 
@@ -35,8 +35,29 @@ with random state 42. Preprocessing is fitted on training data for model
 selection, then fitted again on the development data before the final test.
 Selection uses validation ROC-AUC; `metrics.json` records validation scores,
 test ROC-AUC, test accuracy at threshold 0.5, sample counts and model choice.
-It is a single split, so performance uncertainty and subgroup behavior still
-need further study.
+It is a single split, so performance uncertainty, probability calibration and
+subgroup behavior still need further study.
+
+## Measured result on the public data
+
+[GitHub Actions run 50780725442](https://github.com/rohangowda2926/Project-1/actions/runs/50780725442)
+downloaded the [IBM Telco sample CSV](https://github.com/IBM/telco-customer-churn-on-icp4d/blob/master/data/Telco-Customer-Churn.csv)
+and ran the fixed training procedure. After cleaning, it used 5,625
+development rows and an untouched 1,407-row test split. Validation ROC-AUC
+was 0.8357 for logistic regression and 0.8138 for random forest; the former
+was selected, refitted on development data, then evaluated once on test data.
+
+| Held-out test metric | Value |
+| --- | ---: |
+| ROC-AUC | **0.8359** |
+| Accuracy at threshold 0.5 | **0.8045** |
+
+The run's `held-out-churn-metrics` artifact and
+`results/ibm_telco_metrics.json` record these values. They are results for
+this public sample and this particular split. The probability estimates have
+not been calibrated, no confidence intervals or subgroup audit are included,
+and no retention intervention was tested. Do not interpret the feature
+contributions as causal effects.
 
 ## Run the API or UI
 
@@ -104,6 +125,8 @@ performance on the IBM data.
 - `app/main.py`, `app/schemas.py`: inference API and input validation.
 - `app/streamlit_app.py`: local input form and model explanation.
 - `test_api.py`, `test_pipeline.py`: behavior checks.
+- `scripts/run_ibm.py`: bounded public-data download and evaluation.
+- `results/ibm_telco_metrics.json`: recorded held-out result.
 - `demo.py`: local example inference.
 
 No license file is present; reuse rights have not been granted.
