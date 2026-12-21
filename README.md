@@ -89,7 +89,7 @@ a measured business impact.
 ## Verification
 
 ```sh
-pip install pytest httpx
+pip install pytest httpx==0.27.2
 python -m pytest -q
 ```
 
