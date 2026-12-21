@@ -1,6 +1,6 @@
 # Customer Churn Prediction with Explainable AI
 
-A production-ready machine learning system that predicts customer churn and provides explainable insights to help businesses retain customers.
+A prototype machine learning project for predicting telecom customer churn. The repository currently requires the Telco CSV and locally trained model artifacts to run.
 
 ## Problem Statement
 
@@ -77,27 +77,25 @@ Content-Type: application/json
 
 ### 1. Clone and Setup
 ```bash
-git clone https://github.com/rohangowda2926/customer-churn-ml.git
-cd customer-churn-ml
+git clone https://github.com/rohangowda2926/Project-1.git
+cd Project-1
 pip install -r app/requirements.txt
+# Place WA_Fn-UseC_-Telco-Customer-Churn.csv at the repository root
 ```
 
 ### 2. Train the Model
 ```bash
-cd ml
-python train.py
+python -m ml.train
 ```
 
 ### 3. Run the API
 ```bash
-cd app
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
 ### 4. Access the Web App
 ```bash
-cd app
-streamlit run streamlit_app.py
+streamlit run app/streamlit_app.py
 ```
 
 Visit `http://localhost:8000/docs` for API documentation or `http://localhost:8501` for the web interface.
@@ -105,17 +103,15 @@ Visit `http://localhost:8000/docs` for API documentation or `http://localhost:85
 ## Model Performance
 
 - **Algorithm**: Random Forest Classifier
-- **ROC-AUC Score**: 97.9%
-- **Test Accuracy**: 96.0%
+- **Metrics**: Run the training script on a held-out split and report the resulting metrics. No verified run artifact is committed here.
 - **Features**: 19 customer attributes
-- **Dataset**: Telco Customer Churn (7,043 customers)
+- **Dataset**: Telco Customer Churn (download separately; CSV is not included)
 
 ## Key Features
 
 ✅ **Explainable AI** - SHAP values explain each prediction  
-✅ **Production Ready** - FastAPI with proper validation  
+✅ **API prototype** - FastAPI request validation  
 ✅ **Interactive UI** - Streamlit web application  
-✅ **High Performance** - 97.9% ROC-AUC score  
 ✅ **Business Focused** - Actionable retention insights  
 
 ## Project Structure
@@ -176,4 +172,4 @@ The API is designed for cloud deployment on:
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+No license file is included yet; do not assume reuse rights.
